@@ -1,0 +1,15 @@
+# gortex | https://g-world.fun
+name: G-PerformanceGuard
+version: '${version}'
+main: xyz.gortex.gmcplugins.performanceguard.paper.PerformanceGuardPlugin
+api-version: '1.16'
+author: gortex
+depend: [G-Core]
+commands:
+  gperf:
+    description: Диагностика нагрузки
+    usage: /gperf [status]
+    permission: gperf.status
+permissions:
+  gperf.status:
+    default: op

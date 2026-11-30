@@ -1,0 +1,10 @@
+# gortex | https://g-world.fun
+window-ticks: 200
+hopper-throttle:
+  enabled: false
+  worlds: []
+  enter-ms: 75.0
+  release-ms: 55.0
+messages:
+  collecting: 'Собираю данные первого окна.'
+  status: '{mode} · TPS {tps} · MSPT {mspt} · {interval} мс между тиками · за {ticks} тиков: редстоун {redstone}, поршни {pistons}, мобы {spawns}, взрывы {explosions}, перенос предметов {transfers}.'
