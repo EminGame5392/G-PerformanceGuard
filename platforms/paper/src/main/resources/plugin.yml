@@ -8,7 +8,7 @@ depend: [G-Core]
 commands:
   gperf:
     description: Диагностика нагрузки
-    usage: /gperf [status]
+    usage: /gperf [status [мир] | inspect chunk <мир> <x> <z>]
     permission: gperf.status
 permissions:
   gperf.status:

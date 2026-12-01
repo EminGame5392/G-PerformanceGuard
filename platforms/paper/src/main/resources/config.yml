@@ -1,5 +1,6 @@
 # gortex | https://g-world.fun
 window-ticks: 200
+chunk-tracking-limit: 1024
 hopper-throttle:
   enabled: false
   worlds: []
@@ -7,4 +8,9 @@ hopper-throttle:
   release-ms: 55.0
 messages:
   collecting: 'Собираю данные первого окна.'
-  status: '{mode} · TPS {tps} · MSPT {mspt} · {interval} мс между тиками · за {ticks} тиков: редстоун {redstone}, поршни {pistons}, мобы {spawns}, взрывы {explosions}, перенос предметов {transfers}.'
+  status: '{mode} · TPS {tps} · MSPT {mspt} · {interval} мс между тиками · за {ticks} тиков: редстоун {redstone}, поршни {pistons}, мобы {spawns}, зажжённый TNT {tnt}, взрывы {explosions}, перенос предметов {transfers}, заблокировано воронок {blocked-hoppers}.'
+  world-scope: 'Мир {world}. TPS и MSPT общие для сервера.'
+  world-unknown: 'Мир не загружен.'
+  chunk-scope: 'Чанк {x}, {z} в мире {world}. TPS и MSPT общие для сервера.'
+  chunk-disabled: 'Учёт по чанкам отключён.'
+  chunk-unknown: 'Для чанка нет данных: в этом окне исчерпан лимит учёта.'
