@@ -11,18 +11,29 @@ class TickWindowTest {
     @Test
     void throttleEntersAtTheUpperThresholdAndReleasesAtTheLowerThreshold() {
         ThrottlePolicy policy = new ThrottlePolicy(75, 55);
-        policy.sample(70);
+        policy.sample(70, 20);
         assertFalse(policy.active());
-        policy.sample(75);
+        policy.sample(75, 20);
         assertTrue(policy.active());
-        policy.sample(60);
+        policy.sample(60, 20);
         assertTrue(policy.active());
-        policy.sample(55);
+        policy.sample(55, 20);
         assertFalse(policy.active());
-        policy.sample(80);
-        policy.sample(Double.NaN);
+        policy.sample(80, 20);
+        policy.sample(Double.NaN, 20);
         assertFalse(policy.active());
         assertThrows(IllegalArgumentException.class, () -> new ThrottlePolicy(60, 60));
+    }
+
+    @Test
+    void neverEnablesOrKeepsRestrictionWithoutPaperTickTime() {
+        ThrottlePolicy policy = new ThrottlePolicy(75, 55);
+        policy.sample(90, Double.NaN);
+        assertFalse(policy.active());
+        policy.sample(90, 54);
+        assertTrue(policy.active());
+        policy.sample(90, 0);
+        assertFalse(policy.active());
     }
 
     @Test

@@ -17,6 +17,10 @@ public final class ThrottlePolicy {
         this.leave = leave;
     }
 
+    public void sample(double interval, double averageTickTime) {
+        sample(Double.isFinite(averageTickTime) && averageTickTime > 0 ? interval : Double.NaN);
+    }
+
     public void sample(double interval) {
         if (!Double.isFinite(interval) || interval <= 0) {
             active = false;

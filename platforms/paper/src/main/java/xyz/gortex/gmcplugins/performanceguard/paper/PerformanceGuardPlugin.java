@@ -30,6 +30,7 @@ import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntitySpawnEvent;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.event.world.WorldUnloadEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 import xyz.gortex.gmcplugins.core.GCoreApi;
@@ -46,8 +47,8 @@ public final class PerformanceGuardPlugin extends JavaPlugin implements Listener
     private Map<ChunkKey, long[]> chunkCurrent = new HashMap<>();
     private Map<ChunkKey, long[]> chunkLast = Collections.emptyMap();
     private int chunkLimit;
-    private boolean chunkCurrentOverflow;
-    private boolean chunkLastOverflow;
+    private Set<UUID> chunkCurrentOverflow = new HashSet<>();
+    private Set<UUID> chunkLastOverflow = Collections.emptySet();
     private TickWindow ticks;
     private BukkitTask task;
     private long previousTick;
@@ -106,7 +107,7 @@ public final class PerformanceGuardPlugin extends JavaPlugin implements Listener
             Arrays.fill(current, 0);
             worldCurrent.clear();
             chunkCurrent.clear();
-            chunkCurrentOverflow = false;
+            chunkCurrentOverflow.clear();
             return;
         }
         ticks.record(now - previousTick);
@@ -119,12 +120,12 @@ public final class PerformanceGuardPlugin extends JavaPlugin implements Listener
             chunkLast = chunkCurrent;
             chunkCurrent = new HashMap<>();
             chunkLastOverflow = chunkCurrentOverflow;
-            chunkCurrentOverflow = false;
+            chunkCurrentOverflow = new HashSet<>();
             windowInterval = ticks.millisecondsPerTickInterval().orElse(Double.NaN);
             complete = true;
             elapsedTicks = 0;
             if (throttle != null) {
-                throttle.sample(windowInterval);
+                throttle.sample(windowInterval, getServer().getAverageTickTime());
             }
         }
     }
@@ -157,7 +158,7 @@ public final class PerformanceGuardPlugin extends JavaPlugin implements Listener
                 return false;
             }
             counts = chunkLast.get(new ChunkKey(world.getUID(), x, z));
-            if (counts == null && chunkLastOverflow) {
+            if (counts == null && chunkLastOverflow.contains(world.getUID())) {
                 sender.sendMessage(getConfig().getString("messages.chunk-unknown",
                         "Для чанка нет данных: в этом окне исчерпан лимит учёта."));
                 return true;
@@ -231,7 +232,7 @@ public final class PerformanceGuardPlugin extends JavaPlugin implements Listener
                 counts[signal.ordinal()] = 1;
                 chunkCurrent.put(key, counts);
             } else {
-                chunkCurrentOverflow = true;
+                chunkCurrentOverflow.add(id);
             }
         }
     }
@@ -268,6 +269,17 @@ public final class PerformanceGuardPlugin extends JavaPlugin implements Listener
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void transfer(InventoryMoveItemEvent event) {
         record(Signal.INVENTORY_MOVE, event.getInitiator().getLocation());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void unload(WorldUnloadEvent event) {
+        UUID world = event.getWorld().getUID();
+        worldCurrent.remove(world);
+        worldLast.remove(world);
+        chunkCurrent.keySet().removeIf(key -> key.world.equals(world));
+        chunkLast.keySet().removeIf(key -> key.world.equals(world));
+        chunkCurrentOverflow.remove(world);
+        chunkLastOverflow.remove(world);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
